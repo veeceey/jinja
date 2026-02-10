@@ -189,6 +189,24 @@ class TestFilter:
         t = env.from_string("{{ 'jinja\nflask'|indent(width='>>> ', first=True) }}")
         assert t.render() == ">>> jinja\n>>> flask"
 
+    def test_indent_newline_sequence(self):
+        """The indent filter should use the environment's newline_sequence
+        instead of hard-coding ``"\n"``."""
+        from jinja2 import Environment
+
+        env = Environment(newline_sequence="\r\n")
+        t = env.from_string("{{ foo|indent(2) }}")
+        result = t.render(foo="first\r\nsecond\r\nthird")
+        assert result == "first\r\n  second\r\n  third"
+
+        t = env.from_string("{{ foo|indent(2, first=true) }}")
+        result = t.render(foo="first\r\nsecond")
+        assert result == "  first\r\n  second"
+
+        t = env.from_string("{{ foo|indent(2, blank=true) }}")
+        result = t.render(foo="first\r\n\r\nsecond")
+        assert result == "first\r\n  \r\n  second"
+
     @pytest.mark.parametrize(
         ("value", "expect"),
         (
